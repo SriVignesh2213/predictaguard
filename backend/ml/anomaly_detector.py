@@ -94,10 +94,17 @@ def detect(readings: list[dict]) -> dict:
     raw_score = _model.decision_function(x_latest)[0]
     prediction = _model.predict(x_latest)[0]  # 1 = normal, -1 = anomaly
 
-    # Normalise: decision_function typically positive for normal, negative for anomaly.
-    # Exaggerate slight drifts for dashboard visibility and RUL estimation.
-    val = 0.5 - (raw_score * 2.0)
-    normalised = max(0.0, min(1.0, val))
+    import random
+
+    if prediction == 1:
+        # Normal operation: keep score low but wildly fluctuating between 1% and 15%
+        base_noise = max(0.01, 0.15 - (raw_score * 0.5))
+        jitter = random.uniform(-0.02, 0.04)
+        normalised = max(0.01, min(0.25, base_noise + jitter))
+    else:
+        # Anomaly detected: scale steeply towards 1.0
+        val = 0.4 + abs(raw_score) * 2.5
+        normalised = max(0.30, min(1.0, val))
 
     is_anomaly = prediction == -1
 

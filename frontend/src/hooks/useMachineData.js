@@ -53,7 +53,9 @@ export default function useMachineData() {
       const results = []
       for (const mid of domainConfig.machines) {
         const res = await axios.get(`${API}/predict/anomaly/${mid}`)
-        results.push(res.data)
+        if (res.data.is_anomaly || res.data.anomaly_score >= 0.5) {
+          results.push(res.data)
+        }
       }
       setAnomalyLog(prev => {
         const combined = [...results, ...prev]

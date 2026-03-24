@@ -134,7 +134,6 @@ export default function SensorChart({ readings }) {
             <div key={name} style={styles.legendItem}>
               <div style={{
                 ...styles.legendLine,
-                background: cfg.border,
                 borderTop: cfg.dash ? `2px dashed ${cfg.border}` : 'none',
                 background: cfg.dash ? 'transparent' : cfg.border,
               }} />

@@ -47,23 +47,22 @@ const styles = {
     overflow: 'hidden',
     display: 'flex',
     flexDirection: 'column',
-    gap: '1px',
+    gap: '4px',
   },
   row: {
     fontFamily: "'JetBrains Mono', monospace",
-    fontSize: '10px',
+    fontSize: '11px',
     color: '#4a4a4a',
-    lineHeight: '18px',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+    lineHeight: '20px',
     display: 'flex',
     alignItems: 'center',
-    gap: '6px',
+    gap: '12px',
+    padding: '4px 0',
+    borderBottom: '1px dotted #1a1a1a',
   },
   healthDot: (score) => ({
-    width: '4px',
-    height: '4px',
+    width: '6px',
+    height: '6px',
     borderRadius: '50%',
     background: score >= 0.5 ? '#ff4444' : score >= 0.25 ? '#ff8800' : '#22cc77',
     flexShrink: 0,
@@ -78,19 +77,17 @@ function formatTime(ts) {
   } catch { return '--:--:--' }
 }
 
-function formatSensors(sensors) {
-  if (!sensors) return ''
-  return Object.entries(sensors)
-    .slice(0, 3)
-    .map(([k, v]) => `${k.split('_').map(w => w[0]).join('')}:${typeof v === 'number' ? v.toFixed(1) : v}`)
-    .join(' ')
+function getStatusLabel(score) {
+  if (score >= 0.5) return 'CRITICAL DEVIATION'
+  if (score >= 0.25) return 'ELEVATED RISK'
+  return 'NOMINAL'
 }
 
 export default function LiveFeed() {
   const { messages, isConnected } = useWebSocket()
 
   // Flatten array-of-arrays from WebSocket
-  const rows = messages.flat().slice(0, 20)
+  const rows = messages.flat().slice(0, 15) // Show slightly fewer items to match expanded height
 
   return (
     <div style={styles.wrapper}>
@@ -107,10 +104,16 @@ export default function LiveFeed() {
       <div style={styles.list}>
         {rows.map((msg, i) => (
           <div key={i} style={styles.row} className="fade-in">
-            <div style={styles.healthDot(msg.anomaly_score || 0)} />
-            <span style={{ color: '#8a8a8a' }}>[{formatTime(msg.timestamp)}]</span>
-            <span style={{ color: '#f0f0f0' }}>{msg.machine_id}</span>
-            <span>{formatSensors(msg.sensors)}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '70px' }}>
+              <div style={styles.healthDot(msg.anomaly_score || 0)} />
+              <span style={{ color: '#8a8a8a' }}>{formatTime(msg.timestamp)}</span>
+            </div>
+            <span style={{ color: '#f0f0f0', width: '130px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {msg.machine_id}
+            </span>
+            <span style={{ color: (msg.anomaly_score || 0) >= 0.25 ? '#ff4444' : '#4a4a4a', flex: 1, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+              {getStatusLabel(msg.anomaly_score || 0)}
+            </span>
           </div>
         ))}
         {rows.length === 0 && (

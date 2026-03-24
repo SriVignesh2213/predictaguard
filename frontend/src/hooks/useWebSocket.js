@@ -20,6 +20,7 @@ export default function useWebSocket() {
 
       ws.onopen = () => {
         setIsConnected(true)
+        setMessages([]) // CLEAR OLD LOGS SO WE DON'T DISPLAY STALE ARRAYS BEFORE CRASH
         retryRef.current = 0
         // Send keep-alive pings
         timerRef.current = setInterval(() => {

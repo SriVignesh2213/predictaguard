@@ -100,7 +100,7 @@ export default function StatCards({ status, readings }) {
           {(anomalyScore * 100).toFixed(1)}
         </div>
         <div style={{ ...styles.trend, color: '#8a8a8a' }}>
-          {anomalyScore >= 0.5 ? '↑ critical' : anomalyScore >= 0.25 ? '↑ warning' : '↓ normal'}
+          {anomalyScore >= 0.5 ? '↑ CRITICAL' : anomalyScore >= 0.25 ? '↑ HIGH' : '↓ NORMAL'}
         </div>
       </div>
     </div>

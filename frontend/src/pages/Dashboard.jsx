@@ -8,7 +8,7 @@ import SensorChart from '../components/SensorChart.jsx'
 import FailureGauge from '../components/FailureGauge.jsx'
 import AnomalyLog from '../components/AnomalyLog.jsx'
 import RepairQueue from '../components/RepairQueue.jsx'
-import HealthHeatmap from '../components/HealthHeatmap.jsx'
+import MachineDiagnostics from '../components/MachineDiagnostics.jsx'
 import CostEstimator from '../components/CostEstimator.jsx'
 import LiveFeed from '../components/LiveFeed.jsx'
 
@@ -69,9 +69,9 @@ export default function Dashboard() {
           <FailureGauge status={status} />
         </div>
 
-        {/* Row 5: Health Heatmap (6 cols) | Anomaly Log (6 cols) */}
+        {/* Row 5: Machine Diagnostics (6 cols) | Anomaly Log (6 cols) */}
         <div style={styles.col6}>
-          <HealthHeatmap fetchAllStatus={fetchAllStatus} />
+          <MachineDiagnostics status={status} />
         </div>
         <div style={styles.col6}>
           <AnomalyLog anomalyLog={anomalyLog} />

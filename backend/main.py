@@ -65,6 +65,65 @@ async def _ws_broadcast_loop():
                 store["ws_clients"].discard(ws)
 
 
+# ── Background Embedded Simulator ─────────────────────────────────────
+async def _embedded_simulator_loop():
+    """Background task to simulate sensor data locally, removing the need for external scripts."""
+    import random
+    
+    simulators = {}
+    for dom, machines in DOMAIN_MACHINES.items():
+        for mid in machines:
+            simulators[mid] = SensorSimulator(dom, mid)
+            
+    reading_count = 0
+    fault_injected = False
+    
+    while True:
+        await asyncio.sleep(1.0)
+        reading_count += 1
+        
+        if reading_count == 30 and not fault_injected:
+            fault_injected = True
+            for dom, machines in DOMAIN_MACHINES.items():
+                fault_machine = machines[1]
+                simulators[fault_machine].inject_fault()
+                simulators[fault_machine].degradation = 0.60
+                
+        for dom, machines in DOMAIN_MACHINES.items():
+            for mid in machines:
+                reading = simulators[mid].generate_reading()
+                
+                # Visual anomaly spikes (3% chance)
+                if random.random() < 0.03:
+                    keys = list(reading["sensors"].keys())
+                    if keys:
+                        k = random.choice(keys)
+                        direction = 1 if random.random() > 0.5 else -1
+                        reading["sensors"][k] *= (1.0 + direction * 0.40)
+                
+                # Ingest directly into store 
+                from collections import deque
+                with store["_lock"]:
+                    if mid not in store["sensor_readings"]:
+                        store["sensor_readings"][mid] = deque(maxlen=500)
+                    store["sensor_readings"][mid].append(reading)
+                    
+                # Optionally trigger failure evaluation natively to trigger alerts 
+                if reading_count % 15 == 0:
+                    try:
+                        readings_history = list(store["sensor_readings"][mid])[-50:]
+                        if len(readings_history) > 10:
+                            p_data = failure_predictor.predict(readings_history)
+                            if p_data.get("failure_prob", 0) >= 0.70:
+                                from backend.routes.alerts import trigger_alert
+                                from backend.routes.maintenance import schedule_maintenance
+                                from backend.models.schemas import AlertRequest, MaintenanceRequest
+                                trigger_alert(mid, AlertRequest(domain=dom, failure_prob=p_data["failure_prob"], rul_hours=p_data["rul_hours"], risk_level=p_data["risk_level"]))
+                                schedule_maintenance(mid, MaintenanceRequest(domain=dom, priority=1, notes="Auto-scheduled risk response"))
+                    except Exception:
+                        pass
+
+
 # ── Lifespan ──────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -75,14 +134,16 @@ async def lifespan(app: FastAPI):
     failure_predictor.load_model()
     print("[STARTUP] ML models loaded (or not found — run train_models.py first).")
 
-    # Launch WebSocket broadcast loop
-    task = asyncio.create_task(_ws_broadcast_loop())
-    print("[STARTUP] WebSocket broadcast loop started.")
+    # Launch WebSocket broadcast loop and Simulator
+    task1 = asyncio.create_task(_ws_broadcast_loop())
+    task2 = asyncio.create_task(_embedded_simulator_loop())
+    print("[STARTUP] WebSocket broadcast loop and Embedded Simulator started.")
 
     yield
 
-    task.cancel()
-    print("[SHUTDOWN] Broadcast loop cancelled.")
+    task1.cancel()
+    task2.cancel()
+    print("[SHUTDOWN] Broadcast loops cancelled.")
 
 
 # ── App ───────────────────────────────────────────────────────────────
