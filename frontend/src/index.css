@@ -1,0 +1,182 @@
+/* ═══════════════════════════════════════════════════════════
+   PredictaGuard 2.0 — Global Design Tokens & Resets
+   Black + Grey Ajio-Inspired Industrial UI
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ── Backgrounds ──────────────────────────────── */
+  --bg-base:       #0a0a0a;
+  --bg-surface:    #141414;
+  --bg-elevated:   #1c1c1c;
+  --bg-hover:      #222222;
+
+  /* ── Borders ──────────────────────────────────── */
+  --border-subtle: #1f1f1f;
+  --border-default:#2a2a2a;
+  --border-strong: #3a3a3a;
+
+  /* ── Text ─────────────────────────────────────── */
+  --text-primary:  #f0f0f0;
+  --text-secondary:#8a8a8a;
+  --text-muted:    #4a4a4a;
+  --text-accent:   #e0e0e0;
+
+  /* ── Status colours ───────────────────────────── */
+  --status-ok:     #22cc77;
+  --status-warn:   #cccc00;
+  --status-high:   #ff8800;
+  --status-crit:   #ff4444;
+
+  /* ── Typography ───────────────────────────────── */
+  --font-ui:       'Barlow', sans-serif;
+  --font-data:     'JetBrains Mono', monospace;
+}
+
+/* ── Reset ─────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+/* ── Utility classes ───────────────────────────────── */
+.section-label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.card-title {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.data-value {
+  font-family: var(--font-data);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.big-number {
+  font-family: var(--font-data);
+  font-size: 36px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+/* ── Card base ─────────────────────────────────────── */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 0;
+  padding: 20px 24px;
+}
+
+/* ── Badge ─────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+.badge-ok   { color: var(--status-ok);   border: 1px solid var(--status-ok); }
+.badge-warn { color: var(--status-warn); border: 1px solid var(--status-warn); }
+.badge-high { color: var(--status-high); border: 1px solid var(--status-high); }
+.badge-crit { color: var(--status-crit); border: 1px solid var(--status-crit); }
+
+/* ── Live dot ──────────────────────────────────────── */
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+.live-dot.ok   { background: var(--status-ok); }
+.live-dot.warn { background: var(--status-warn); }
+.live-dot.high { background: var(--status-high); }
+.live-dot.crit { background: var(--status-crit); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── Dashboard grid ────────────────────────────────── */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1px;
+  padding: 0;
+  background: var(--bg-base);
+  min-height: 100vh;
+}
+
+.dashboard > .full-width {
+  grid-column: 1 / -1;
+}
+
+.dashboard > .col-3 { grid-column: span 3; }
+.dashboard > .col-4 { grid-column: span 4; }
+.dashboard > .col-6 { grid-column: span 6; }
+.dashboard > .col-8 { grid-column: span 8; }
+
+/* ── Blink animation for alerts ────────────────────── */
+@keyframes blink-alert {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.blink-alert {
+  animation: blink-alert 1s ease-in-out infinite;
+}
+
+/* ── Fade-in for live feed ─────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fade-in 150ms ease-out;
+}
